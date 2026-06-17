@@ -1,0 +1,7 @@
+interface:
+  display_name: "智竞投资测算参谋"
+  short_description: "酒店联营投资测算与竞品调研参谋"
+  default_prompt: "Use $zhijing-hotel-investment-advisor to evaluate a hotel property for Zhijing Future esports hotel joint-operation investment."
+
+policy:
+  allow_implicit_invocation: true
