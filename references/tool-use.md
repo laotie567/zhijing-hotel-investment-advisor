@@ -32,6 +32,8 @@ opencli ctrip search "<城市> <商圈> <地址或酒店名> 电竞酒店" --lim
 
 Treat OTA/search results as observations, not final truth. Real-time prices, distance, hardware configuration, and reviews require confidence labels and manual confirmation.
 
+Before report generation, freeze the selected observations into a structured evidence snapshot. The host Agent may use different model APIs, but it must pass the same snapshot to the calculation/report step when comparing outputs across models.
+
 ## Feishu Base Tools
 
 For formal calculations, use Feishu Base as the system of record:
@@ -60,3 +62,4 @@ When publishing a formal report:
 - If research tools fail but the user wants a rough draft, continue with low confidence and explicit manual confirmation items.
 - If Base writeback fails, do not claim formal calculation completed.
 - If Base formula outputs are blank, mark the task as needing manual review rather than inventing financial results.
+- If model execution control detects high temperature or V4/Base formula mismatch, mark the task as needing manual review; in strict mode, stop formal completion.

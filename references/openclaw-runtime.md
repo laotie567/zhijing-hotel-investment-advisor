@@ -33,9 +33,23 @@ This Skill owns:
 6. Write formal calculation inputs to Feishu Base according to `references/lark-base-schema.md`.
 7. Read formula outputs from Feishu Base.
 8. Interpret results using `references/investment-formulas.md`.
-9. Generate the full report using `references/report-template.md`.
-10. Publish the report to Feishu Doc when available.
-11. Reply to the user with a compact Feishu Bot summary.
+9. Generate model execution control metadata according to `references/model-execution-control.md`.
+10. Generate the full report using `references/report-template.md`.
+11. Publish the report to Feishu Doc when available.
+12. Reply to the user with a compact Feishu Bot summary.
+
+## Model API Metadata
+
+When the host Agent uses an external model API, pass these fields into the Skill runtime or record them in the report audit:
+
+- `model_provider`
+- `model_name`
+- `model_temperature`
+- `model_top_p`
+- `prompt_version`
+- `strict_controls` when formal completion should stop on blocking control issues
+
+Use low-temperature settings for formal reports. The model may draft language, but formulas, thresholds, Base readback, and reconciliation rules stay outside free-form model control.
 
 ## Task Queue States
 
@@ -64,6 +78,7 @@ Formal calculations should persist:
 - Report archive folder URL and folder token.
 - Report publish status and permission status.
 - Skill version.
+- Model provider/name, prompt version, temperature/top_p, evidence snapshot hash, and formula-output hashes.
 - Error details when failed.
 
 ## Security

@@ -1,44 +1,31 @@
 # Feishu Base Schema Reference
 
-This public Skill does not include live Feishu Base tokens, table IDs, field IDs, folder tokens, app secrets, user tokens, or tenant-specific URLs.
+Base name: `智竞未来酒店联营投资测算模板`  
+Base token: configured privately as `LARK_BASE_TOKEN` or in the runtime resource map.  
+Base URL: configured privately as `LARK_BASE_URL` or in the runtime resource map.  
+Report archive folder: `智竞未来投资测算Agent报告归档`  
+Report archive folder token: configured privately as `LARK_REPORT_FOLDER_TOKEN` or in the runtime resource map.  
+Report archive URL: configured privately as `LARK_REPORT_FOLDER_URL` or in the runtime resource map.
 
-The host Agent must load production resource IDs from its private environment, secret manager, or local configuration.
-
-Recommended environment/config keys:
-
-| Key | Purpose |
-| --- | --- |
-| `ZHJ_FEISHU_BASE_TOKEN` | Production Feishu Base token. |
-| `ZHJ_FEISHU_BASE_URL` | Human-facing Base URL. |
-| `ZHJ_FEISHU_REPORT_FOLDER_TOKEN` | Feishu Drive folder token for report archive. |
-| `ZHJ_FEISHU_REPORT_FOLDER_URL` | Human-facing report folder URL. |
-| `ZHJ_LARK_TABLE_ID_PROJECT_MAIN` | Table ID for `01 项目测算主表`. |
-| `ZHJ_LARK_TABLE_ID_ROOM_DETAIL` | Table ID for `02 房型配置明细`. |
-| `ZHJ_LARK_TABLE_ID_COST_DICT` | Table ID for `03 成本费用字典`. |
-| `ZHJ_LARK_TABLE_ID_ENERGY_SCORE` | Table ID for `04 选址能源评分`. |
-| `ZHJ_LARK_TABLE_ID_COMPETITOR` | Table ID for `05 竞品调研`. |
-| `ZHJ_LARK_TABLE_ID_OTA` | Table ID for `06 OTA运营考核`. |
-| `ZHJ_LARK_TABLE_ID_COMPLIANCE` | Table ID for `07 合规准入清单`. |
-| `ZHJ_LARK_TABLE_ID_AGENT_QUEUE` | Table ID for `14 Agent投资测算任务队列`. |
-
-Never hardcode credentials or tenant-specific IDs in this public Skill. The calling Agent should resolve actual IDs at runtime.
+Never hardcode credentials. Use configured Feishu identity and environment secrets.
 
 ## Tables
 
-| Table | Runtime ID source | Role |
+| Table | ID | Role |
 | --- | --- | --- |
-| `01 项目测算主表` | `ZHJ_LARK_TABLE_ID_PROJECT_MAIN` | Project input, formula outputs, recommendation, follow-up status. |
-| `02 房型配置明细` | `ZHJ_LARK_TABLE_ID_ROOM_DETAIL` | Detailed room-type and seat configuration. |
-| `03 成本费用字典` | `ZHJ_LARK_TABLE_ID_COST_DICT` | Cost categories, default ownership, formula口径. |
-| `04 选址能源评分` | `ZHJ_LARK_TABLE_ID_ENERGY_SCORE` | Electricity, energy sharing, power capacity, location risk. |
-| `05 竞品调研` | `ZHJ_LARK_TABLE_ID_COMPETITOR` | Competitor and market pressure data. |
-| `06 OTA运营考核` | `ZHJ_LARK_TABLE_ID_OTA` | Post-opening OTA ramp-up target. |
-| `07 合规准入清单` | `ZHJ_LARK_TABLE_ID_COMPLIANCE` | Compliance checks and veto items. |
-| `14 Agent投资测算任务队列` | `ZHJ_LARK_TABLE_ID_AGENT_QUEUE` | Agent task status, user input, parsed fields, linked Base record, report URL, Skill version. |
+| `01 项目测算主表` | private resource map | Project input, formula outputs, recommendation, follow-up status. |
+| `02 房型配置明细` | private resource map | Detailed room-type and seat configuration. |
+| `03 成本费用字典` | private resource map | Cost categories, default ownership, formula口径. |
+| `04 选址能源评分` | private resource map | Electricity, energy sharing, power capacity, location risk. |
+| `05 竞品调研` | private resource map | Competitor and market pressure data. |
+| `06 OTA运营考核` | private resource map | Post-opening OTA ramp-up target. |
+| `07 合规准入清单` | private resource map | Compliance checks and veto items. |
+| `14 Agent投资测算任务队列` | private resource map | Agent task status, user input, parsed fields, linked Base record, report URL, Skill version. |
 
 ## Agent Task Queue
 
-Table: `14 Agent投资测算任务队列`
+Table: `14 Agent投资测算任务队列`  
+Table ID: configured privately in the runtime resource map.
 
 Core fields:
 
@@ -194,18 +181,17 @@ If no room-type detail exists, use quick-input fields:
 
 Formal Agent tasks must:
 
-1. Resolve runtime Base token and table IDs from private config.
-2. Create or update `01 项目测算主表`.
-3. Write competitor rows into `05 竞品调研`.
-4. Store task metadata in `14 Agent投资测算任务队列`.
-5. Read `01 项目测算主表` outputs after formulas calculate.
-6. Write report link, report document token, publish status, permission status, and archive folder metadata back to the task record when supported.
+1. Create or update `01 项目测算主表`.
+2. Write competitor rows into `05 竞品调研`.
+3. Store task metadata in `14 Agent投资测算任务队列`.
+4. Read `01 项目测算主表` outputs after formulas calculate.
+5. Write report link, report document token, publish status, permission status, and archive folder metadata back to the task record when supported.
 
 ## Report Publishing Metadata
 
 When report publishing is enabled by the calling Agent:
 
-- Import the Markdown report as Feishu docx into the private folder token from `ZHJ_FEISHU_REPORT_FOLDER_TOKEN`.
+- Import the Markdown report as Feishu docx into the privately configured report archive folder.
 - Write `报告链接` with the cloud doc URL.
 - Write `报告文档Token` with the returned doc token.
 - Write `报告发布状态` as `已发布` after import succeeds.
@@ -216,8 +202,8 @@ Do not enable public sharing by default. Permission expansion should be a separa
 
 Useful Agent options:
 
-- Grant `view` permission on the generated docx to the Feishu message sender open_id when available.
-- Grant `view` permission to explicit internal open_ids from private runtime config.
+- `--grant-report-to-requester`: grant `view` permission on the generated docx to the Feishu message sender open_id when available.
+- `--grant-report-to-open-ids ou_xxx,ou_yyy`: grant `view` permission to explicit internal open_ids.
 - If all grant calls succeed, write `报告权限状态=指定人员可见`.
 - If any grant call fails, write `报告权限状态=权限设置失败` and keep the report link in the task record for manual handling.
 

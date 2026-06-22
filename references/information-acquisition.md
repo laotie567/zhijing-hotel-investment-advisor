@@ -34,6 +34,8 @@ Run a targeted query set instead of one broad search. Adapt the exact wording to
 
 For formal reports, keep at least one source per major claim whenever available: target property, competitor set, price band, demand driver, and risk item.
 
+For cross-model consistency, persist the final research payload as an evidence snapshot before report writing. Different model APIs may search or summarize differently; only a locked evidence snapshot makes their downstream analysis comparable.
+
 ## 3. AnySearch Usage Rules
 
 When using AnySearch:
@@ -93,6 +95,8 @@ For each competitor or key fact, store:
 - observed value
 - confidence
 - whether manual confirmation is required
+
+The Agent should hash the normalized evidence snapshot and show the hash in the report audit section. If no evidence snapshot is available, label the evidence layer as not locked.
 
 ## 7. Fallback Rules
 

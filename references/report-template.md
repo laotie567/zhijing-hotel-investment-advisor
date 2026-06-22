@@ -12,6 +12,7 @@ Use this structure for formal reports.
 报告时间：<YYYY-MM-DD HH:mm>
 Skill 版本：<version>
 数据口径：飞书 Base 投资测算模型
+运行控制：<control_status> / <formula_authority> / <control_policy_version>
 ```
 
 ## 1. 执行摘要
@@ -68,7 +69,11 @@ Include:
 - Revenue share assumptions.
 - Unknowns.
 
-## 6. 投资测算结果
+## 6. V4 本地草算结果
+
+Include local V4 model version, profile, draft metrics, and Base reconciliation status. State clearly that local V4 results are draft/reconciliation evidence unless formal Base readback is available.
+
+## 7. Base 公式读回结果
 
 Read values from Feishu Base.
 
@@ -86,7 +91,25 @@ The `解读` column must explain the business meaning of each metric. Do not fil
 | 联营改造增量回款期(月) | <value> | <interpretation> |
 | 项目建议 | <value> | <interpretation> |
 
-## 7. 智竞视角判断
+## 8. 模型运行控制与审计
+
+Include:
+
+| 控制项 | 当前值 | 说明 |
+| --- | --- | --- |
+| 控制状态 | <locked/controlled_with_warnings/manual_review_required> | Whether the run can be reproduced and trusted without manual review |
+| 公式权威层 | <feishu_base_readback/v4_local_draft_only> | Formal apply must use Base readback |
+| 模型 API | <provider/model> | Underlying model service used by the host Agent |
+| temperature / top_p | <temperature/top_p> | Must follow the temperature policy |
+| Prompt 版本 | <prompt_version> | Locks the instruction protocol |
+| 结构化输入 Hash | <hash> | Fingerprint of normalized inputs |
+| 调研证据 Hash | <hash> | Fingerprint of research evidence snapshot |
+| V4 输出 Hash | <hash> | Fingerprint of local formula output |
+| Base 输出 Hash | <hash> | Fingerprint of Base readback output |
+
+List all control warnings or blocking issues. If there is a reconciliation mismatch or temperature-policy violation, mark the report as requiring manual review.
+
+## 9. 智竞视角判断
 
 Discuss:
 
@@ -95,7 +118,7 @@ Discuss:
 - Resource pressure.
 - Whether worth business development priority.
 
-## 8. 酒店方视角判断
+## 10. 酒店方视角判断
 
 Discuss:
 
@@ -103,14 +126,14 @@ Discuss:
 - Renovation burden.
 - Potential impact on existing business.
 
-## 9. 合规、能源与物业风险
+## 11. 合规、能源与物业风险
 
 Table:
 
 | 风险项 | 当前判断 | 影响 | 是否需人工确认 |
 | --- | --- | --- | --- |
 
-## 10. 项目建议与推进策略
+## 12. 项目建议与推进策略
 
 Allowed recommendations:
 
@@ -126,7 +149,7 @@ Include next actions:
 - Who should follow up.
 - What data will change the conclusion.
 
-## 11. 待人工确认事项
+## 13. 待人工确认事项
 
 List required confirmations:
 
@@ -137,7 +160,7 @@ List required confirmations:
 - 酒店改造投入。
 - 合同分成比例.
 
-## 12. 数据来源
+## 14. 数据来源
 
 List:
 
@@ -146,6 +169,7 @@ List:
 - OTA/platform observations.
 - Feishu Base record links.
 - Collection time.
+- Model execution control status and fingerprints.
 
 ## Feishu Bot Summary
 

@@ -24,6 +24,31 @@ Supported technical方案:
 - `实体机`
 - `混合`
 
+## V4 Model Profiles
+
+Use a versioned model profile instead of mixing formulas from different cooperation contracts.
+
+### `standard_joint_operation_30_60_10`
+
+Default profile for general stock-hotel screening and Feishu Base project-pool triage.
+
+- Default share ratios: Zhijing 30%, hotel owner 60%, partner 10%.
+- Core time grain: monthly.
+- Key outputs: Zhijing asset payback, ordinary-room opportunity cost, incremental conversion payback, risk-gated project recommendation.
+- Best for: early leads, projects without a signed contract, mobile quick intake, business-development prioritization.
+
+### `contract_net_50_50_qingbaijiang`
+
+Contract-specific profile for the Qingbaijiang/KaiBin-style 50:50 net-distribution contract.
+
+- Public operating costs are deducted before distribution.
+- Zhijing and owner then each bear their own dedicated OpEx.
+- Core time grain: annual plus 6-year cash-flow sequence.
+- Key outputs: annual cash flow, payback with reset cost, IRR, NPV, breakeven OCC, exit-redline OCC margin.
+- Best for: contract-specific investment review and board-style financial analysis.
+
+The two profiles may share defaults such as cloud-box unit price and net-fee unit price, but their distribution logic and decision thresholds are different.
+
 ## Model Principles
 
 1. Stock-hotel baseline matters.
@@ -46,6 +71,11 @@ Supported technical方案:
    - If compliance is not verified, the project cannot be treated as clearly recommended.
    - If compliance fails, the project is not recommended regardless of financial output.
 
+6. Local draft calculation and Base outputs must reconcile.
+   - The local V4 calculation core can produce draft and testable outputs.
+   - Feishu Base remains the system of record for formal applied tasks.
+   - If local V4 outputs conflict with Base formula readback, mark the case as requiring manual review.
+
 ## Project Recommendation Labels
 
 Allowed labels:
@@ -63,9 +93,11 @@ Use this order:
 1. 合规状态为 `不通过` => `不建议`
 2. 合规状态不是 `通过` => `待合规核验`
 3. 联营主体月净收益 <= 0 => `不建议`
-4. 智竞投入资产回收期 <= 9 months AND 能源风险评分 >= 70 AND 竞争压力指数 <= 70 => `优先推进`
-5. 智竞投入资产回收期 <= 16 months => `谨慎推进`
-6. Otherwise => `暂缓`
+4. For `standard_joint_operation_30_60_10`: 智竞投入资产回收期 <= 9 months AND 能源风险评分 >= 70 AND 竞争压力指数 <= 70 => `优先推进`
+5. For `standard_joint_operation_30_60_10`: 智竞投入资产回收期 <= 16 months => `谨慎推进`
+6. For `contract_net_50_50_qingbaijiang`: 智竞含重置回收期 <= 3 years AND IRR >= 20% AND 能源风险评分 >= 70 AND 竞争压力指数 <= 70 => `优先推进`
+7. For `contract_net_50_50_qingbaijiang`: 智竞含重置回收期 <= 4.5 years => `谨慎推进`
+8. Otherwise => `暂缓`
 
 ## Decision Language
 
@@ -74,4 +106,3 @@ Reports should avoid over-certainty. Prefer:
 - "基于当前公开数据和用户输入，建议..."
 - "该结论依赖以下待确认假设..."
 - "若合规/能源/房型条件确认后发生变化，应重新测算。"
-
